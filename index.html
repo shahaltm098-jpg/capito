@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>CAPITO</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --text: #111111;
+            --card: #d8d2ff;
+            --glass: rgba(255, 255, 255, 0.72);
+            --border: rgba(0, 0, 0, 0.08);
+            --gray-light: #f1f1f1;
+            --muted: #666666;
+            --accent: #6366f1;
+            --panel-grad: linear-gradient(180deg, #d7d2ff, #beb7ff);
+        }
+
+        .dark {
+            --bg: #0f1014;
+            --text: #ffffff;
+            --card: #2d2f46;
+            --glass: rgba(20, 20, 25, 0.82);
+            --border: rgba(255, 255, 255, 0.08);
+            --gray-light: #2c2f3d;
+            --muted: #d7d7d7;
+            --panel-grad: linear-gradient(180deg, #4d4f73, #2b2d45);
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            transition: background 0.4s, color 0.4s;
+        }
+
+        /* HEADER */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 72px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 18px;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            z-index: 999;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.3s;
+        }
+
+        .left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-family: 'Syne', sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            cursor: pointer;
+        }
+
+        .icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--gray-light);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .icon svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2px;
+            transition: transform 0.3s;
+        }
+
+        .icon:hover svg {
+            transform: scale(1.1);
+        }
+
+        .icon:active {
+            transform: scale(0.92);
+        }
+
+        /* PAGE VIEWS SYSTEM */
+        .page-view {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            min-height: 100vh;
+            padding-top: 72px;
+        }
+
+        .page-view.active-view {
+            display: block;
+            opacity: 1;
+        }
+
+        /* HERO SECTION (HOME ONLY) */
+        .hero {
+            position: relative;
+            height: calc(100vh - 72px);
+            overflow: hidden;
+        }
+
+        .title {
+            position: absolute;
+            top: 40px;
+            left: 18px;
+            font-family: 'Syne', sans-serif;
+            font-size: 72px;
+            line-height: .82;
+            font-weight: 800;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* PANEL */
+        .panel {
+            position: absolute;
+            top: 130px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            height: 410px;
+            border-radius: 28px;
+            background: var(--panel-grad);
+            overflow: hidden;
+            transition: background 0.4s;
+        }
+
+        /* SHOE */
+        .shoe {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            transform: translate(-50%, -50%);
+            width: 92%;
+            max-width: 420px;
+            animation: float 4s ease-in-out infinite;
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.15));
+            z-index: 2;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-50%, -50%); }
+            50% { transform: translate(-50%, -53%); }
+            100% { transform: translate(-50%, -50%); }
+        }
+
+        .info {
+            position: absolute;
+            bottom: 90px;
+            left: 20px;
+            width: 250px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .scroll {
+            position: absolute;
+            bottom: 28px;
+            right: 22px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            animation: scrollAnim 1.8s infinite;
+            cursor: pointer;
+        }
+
+        @keyframes scrollAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+
+        /* NEW RELEASES SECTION (HOME PAGE LOWER SECTION) */
+        .section-header {
+            padding: 80px 24px 20px 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+        }
+
+        /* GRID SECTION */
+        .grid-section {
+            max-width: 1200px;
+            margin: 0 auto 100px auto;
+            padding: 0 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            background: var(--gray-light);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            margin-bottom: 16px;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.05) rotate(-3deg);
+        }
+
+        .card-category {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 4px 0 12px 0;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .price {
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .btn-buy {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-buy:hover {
+            opacity: 0.9;
+        }
+
+        /* TECH / FEATURES SECTION */
+        .features {
+            background: var(--gray-light);
+            padding: 80px 24px;
+            border-top: 1px solid var(--border);
+        }
+
+        .features-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+        }
+
+        .feature-box {
+            text-align: left;
+        }
+
+        .feat-icon {
+            font-size: 32px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .feature-box h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .feature-box p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        /* PRODUCTS PAGE VIEW (DEDICATED) */
+        .products-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 100px 24px;
+        }
+
+        .products-container h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 42px;
+            margin-bottom: 30px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .filter-btn {
+            background: var(--gray-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--text);
+            color: var(--bg);
+        }
+
+        /* ABOUT VIEW STYLES */
+        .about-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 60px 24px 100px 24px;
+        }
+
+        .about-container h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 56px;
+            line-height: 1.1;
+            margin-bottom: 40px;
+        }
+
+        .about-container p {
+            font-size: 18px;
+            line-height: 1.8;
+            margin-bottom: 24px;
+            opacity: 0.8;
+        }
+
+        .about-highlight {
+            font-size: 24px;
+            font-weight: 500;
+            line-height: 1.6;
+            border-left: 4px solid var(--accent);
+            padding-left: 20px;
+            margin: 40px 0;
+            font-family: 'Syne', sans-serif;
+        }
+
+        /* CONTACT VIEW STYLES */
+        .contact-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 60px 24px 100px 24px;
+        }
+
+        .contact-container h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 42px;
+            margin-bottom: 20px;
+        }
+
+        .contact-container p {
+            margin-bottom: 40px;
+            opacity: 0.7;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        input, textarea {
+            background: var(--gray-light);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 16px;
+            border-radius: 14px;
+            font-family: inherit;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-submit {
+            background: var(--text);
+            color: var(--bg);
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        /* SIDEBAR / DRAWER MENU */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 320px;
+            height: 100%;
+            background: var(--bg);
+            border-right: 1px solid var(--border);
+            z-index: 1000;
+            padding: 40px 24px;
+            transition: left 0.4s cubic-bezier(0.77, 0, 0.175, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .sidebar.active {
+            left: 0;
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-links {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar-links a {
+            font-family: 'Syne', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+            transition: opacity 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-links a:hover {
+            opacity: 0.7;
+        }
+
+        /* OVERLAY BACKDROP */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 998;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* SEARCH MODAL */
+        .search-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(12px);
+            z-index: 1001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .search-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .search-box {
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .search-modal.active .search-box {
+            transform: scale(1);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 16px 24px;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #fff;
+            color: #fff;
+            font-size: 24px;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+        }
+
+        .search-close {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            color: white;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY & SIDEBAR -->
+<div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo" onclick="switchView('home')">CAPITO</div>
+        <div class="icon" id="closeMenu">
+            <!-- Close SVG Icon -->
+            <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>
+    </div>
+    <nav class="sidebar-links">
+        <a onclick="switchView('home')">Home</a>
+        <a onclick="switchView('products')">Products</a>
+        <a onclick="switchView('about')">Our Story</a>
+        <a onclick="switchView('contact')">Contact Us</a>
+    </nav>
+</aside>
+
+<!-- SEARCH MODAL -->
+<div class="search-modal" id="searchModal">
+    <div class="icon search-close" id="searchClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    </div>
+    <div class="search-box">
+        <input type="text" class="search-input" placeholder="Search Capito Products..." autofocus>
+    </div>
+</div>
+
+<!-- HEADER -->
+<header>
+    <div class="left">
+        <div class="icon" id="menuBtn">
+            <!-- Hamburger Menu SVG -->
+            <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </div>
+        <div class="logo" onclick="switchView('home')">CAPITO</div>
+    </div>
+    <div class="right">
+        <div class="icon" id="searchBtn">
+            <!-- Lens SVG Icon -->
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        </div>
+        <div class="icon" id="themeBtn">
+            <!-- Theme Icon Placeholder (Controlled by JS) -->
+            <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+        </div>
+    </div>
+</header>
+
+<!-- ==========================================
+     PAGE VIEWS
+=========================================== -->
+
+<!-- 1. HOME VIEW (WITH LOWER PARTS INSIDE IT) -->
+<div id="home" class="page-view active-view">
+    <!-- Hero Main Box -->
+    <section class="hero">
+        <h1 class="title" id="parallaxTitle">COMFORT</h1>
+        <div class="panel">
+            <img class="shoe" id="parallaxShoe" src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" alt="Capito Premium Sneaker">
+        </div>
+        <div class="info">
+            Luxury Sneakers for Everyday Comfort.
+        </div>
+        <div class="scroll" id="scrollIndicator">SCROLL ↓</div>
+    </section>
+
+    <!-- NEW RELEASES SECTION (ONLY FOR HOME PAGE VIEW) -->
+    <section id="home-shop">
+        <div class="section-header">
+            <h2>NEW RELEASES</h2>
+        </div>
+        <div class="grid-section">
+            <!-- Product 1 -->
+            <div class="product-card">
+                <span class="card-category">Casual</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" alt="Capito Ghost">
+                <h3 class="card-title">Capito Ghost White</h3>
+                <div class="card-bottom">
+                    <span class="price">$120.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito Ghost White')">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product-card">
+                <span class="card-category">Limited</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" style="filter: hue-rotate(180deg);" alt="Capito Volt">
+                <h3 class="card-title">Capito NeoVolt</h3>
+                <div class="card-bottom">
+                    <span class="price">$145.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito NeoVolt')">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card">
+                <span class="card-category">Athletic</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" style="filter: hue-rotate(280deg);" alt="Capito Stealth">
+                <h3 class="card-title">Capito Stealth</h3>
+                <div class="card-bottom">
+                    <span class="price">$130.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito Stealth')">Buy Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TECH / FEATURES SECTION (ONLY FOR HOME PAGE VIEW) -->
+    <section class="features" id="home-features">
+        <div class="features-container">
+            <div class="feature-box">
+                <span class="feat-icon">☁️</span>
+                <h3>CloudSole Tech</h3>
+                <p>Our custom reactive sole material absorbs shock and returns maximum energy with every single step you take.</p>
+            </div>
+            <div class="feature-box">
+                <span class="feat-icon">🌬️</span>
+                <h3>Super Breathable</h3>
+                <p>Made with high-grade engineered mesh, keeping your feet fresh, dry, and clean throughout the day.</p>
+            </div>
+            <div class="feature-box">
+                <span class="feat-icon">🛡️</span>
+                <h3>Smart Fit</h3>
+                <p>Anatomically engineered to lock your ankle safely in place while giving your toes enough freedom to move naturally.</p>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- 2. PRODUCTS VIEW (DEDICATED SEPARATE PAGE VIEW) -->
+<div id="products" class="page-view">
+    <div class="products-container">
+        <h1>ALL SNEAKERS</h1>
+        
+        <div class="filters">
+            <button class="filter-btn active">All Products</button>
+            <button class="filter-btn">Running</button>
+            <button class="filter-btn">Casual</button>
+            <button class="filter-btn">Limited Edition</button>
+        </div>
+
+        <div class="grid-section">
+            <!-- Product 1 -->
+            <div class="product-card">
+                <span class="card-category">Casual</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" alt="Capito Ghost">
+                <h3 class="card-title">Capito Ghost White</h3>
+                <div class="card-bottom">
+                    <span class="price">$120.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito Ghost White')">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="product-card">
+                <span class="card-category">Limited</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" style="filter: hue-rotate(180deg);" alt="Capito Volt">
+                <h3 class="card-title">Capito NeoVolt</h3>
+                <div class="card-bottom">
+                    <span class="price">$145.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito NeoVolt')">Buy Now</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="product-card">
+                <span class="card-category">Athletic</span>
+                <img src="https://i.postimg.cc/SQX3WYNW/file-000000005bec7208b605a3ef56b9b983.png" style="filter: hue-rotate(280deg);" alt="Capito Stealth">
+                <h3 class="card-title">Capito Stealth</h3>
+                <div class="card-bottom">
+                    <span class="price">$130.00</span>
+                    <button class="btn-buy" onclick="addToCart('Capito Stealth')">Buy Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. ABOUT VIEW -->
+<div id="about" class="page-view">
+    <div class="about-container">
+        <h1>REDEFINING EVERYDAY MOTION.</h1>
+        <p class="about-highlight">
+            We believe that comfort shouldn't demand a compromise on aesthetics. CAPITO was born to bridge the gap between absolute performance and high-street luxury.
+        </p>
+        <p>
+            Every pair of CAPITO sneakers is a product of rigorous research, crafted with precision using premium materials and our signature zero-gravity CloudSole technology. Engineered for the modern movers, the thinkers, and the game-changers.
+        </p>
+        <p>
+            Our design philosophy centers around minimalism, utility, and timeless style. From morning commutes to late-night gallery walks, we ensure your feet stay effortless, protected, and incredibly stylish.
+        </p>
+    </div>
+</div>
+
+<!-- 4. CONTACT VIEW -->
+<div id="contact" class="page-view">
+    <div class="contact-container">
+        <h1>GET IN TOUCH</h1>
+        <p>Have questions about your order, sizing, or general inquiries? Drop us a line below and we'll reply within 24 hours.</p>
+        
+        <form onsubmit="event.preventDefault(); alert('Message Sent Successfully!');">
+            <div class="input-group">
+                <label>Name</label>
+                <input type="text" placeholder="Your Name" required>
+            </div>
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" placeholder="Your Email" required>
+            </div>
+            <div class="input-group">
+                <label>Message</label>
+                <textarea rows="5" placeholder="How can we help?" required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">Send Message</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    /* ===========================
+       THEME & ICONS CONTROLLER
+    =========================== */
+    const themeBtn = document.getElementById("themeBtn");
+    const themeIcon = document.getElementById("themeIcon");
+
+    const moonIconPath = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+    const sunIconPath = `
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+    `;
+
+    let dark = localStorage.getItem("capito-theme");
+
+    function setTheme(isDark) {
+        if (isDark) {
+            document.body.classList.add("dark");
+            themeIcon.innerHTML = sunIconPath;
+            localStorage.setItem("capito-theme", "dark");
+        } else {
+            document.body.classList.remove("dark");
+            themeIcon.innerHTML = moonIconPath;
+            localStorage.setItem("capito-theme", "light");
+        }
+    }
+
+    setTheme(dark === "dark");
+
+    themeBtn.onclick = function() {
+        const isDark = document.body.classList.contains("dark");
+        setTheme(!isDark);
+    }
+
+    /* ===========================
+       PAGE VIEW SWITCHER (SPA)
+    =========================== */
+    function switchView(viewId) {
+        const views = document.querySelectorAll('.page-view');
+        views.forEach(view => {
+            view.classList.remove('active-view');
+        });
+
+        const targetView = document.getElementById(viewId);
+        if (targetView) {
+            targetView.classList.add('active-view');
+            window.scrollTo(0, 0); 
+        }
+
+        // Close sidebar
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+    }
+
+    /* ===========================
+       SIDEBAR INTERACTION
+    =========================== */
+    const menuBtn = document.getElementById("menuBtn");
+    const closeMenu = document.getElementById("closeMenu");
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    const toggleSidebar = () => {
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+    }
+
+    menuBtn.onclick = toggleSidebar;
+    closeMenu.onclick = toggleSidebar;
+    overlay.onclick = toggleSidebar;
+
+    /* ===========================
+       SCROLL TO NEW RELEASES ON SCROLL CLICK
+    =========================== */
+    const scrollIndicator = document.getElementById("scrollIndicator");
+    scrollIndicator.onclick = () => {
+        const homeShop = document.getElementById("home-shop");
+        if (homeShop) {
+            homeShop.scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+
+    /* ===========================
+       SEARCH POPUP
+    =========================== */
+    const searchBtn = document.getElementById("searchBtn");
+    const searchClose = document.getElementById("searchClose");
+    const searchModal = document.getElementById("searchModal");
+
+    searchBtn.onclick = () => searchModal.classList.add("active");
+    searchClose.onclick = () => searchModal.classList.remove("active");
+
+    /* ===========================
+       HERO PARALLAX ANIMATION
+    =========================== */
+    const title = document.getElementById("parallaxTitle");
+    const shoe = document.getElementById("parallaxShoe");
+
+    window.addEventListener("scroll", () => {
+        // ഹോം പേജിൽ ആയിരിക്കുമ്പോൾ മാത്രം പാരലാക്സ് വർക്ക് ചെയ്യുക
+        if (document.getElementById('home').classList.contains('active-view')) {
+            const s = window.scrollY;
+            title.style.transform = `translateY(${s * 0.45}px)`;
+            shoe.style.marginTop = `${s * 0.15}px`;
+        }
+    });
+
+    /* ===========================
+       CART ACTION
+    =========================== */
+    function addToCart(productName) {
+        alert(`${productName} added to cart! Proceeding to Checkout.`);
+    }
+</script>
+
+</body>
+</html>
